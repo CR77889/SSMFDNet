@@ -1,0 +1,128 @@
+# general settings
+name: test_GaussianColor_Sigma50
+model_type: ImageCleanModel
+scale: 1
+num_gpu: 1 
+manual_seed: 100
+
+# dataset and data loader settings
+datasets:
+  val_CBSD68:  
+    name: CBSD68 
+    type: Dataset_GaussianDenoising
+    sigma_test: 50
+    in_ch: 3
+    dataroot_gt: datasets/DFWB/test/CBSD68 
+    io_backend:
+      type: disk
+
+  val_Kodak24:
+    name: Kodak24
+    type: Dataset_GaussianDenoising
+    sigma_test: 50
+    in_ch: 3
+    dataroot_gt: datasets/DFWB/test/Kodak24 
+    io_backend:
+      type: disk
+
+  val_McMaster:
+    name: McMaster
+    type: Dataset_GaussianDenoising
+    sigma_test: 50
+    in_ch: 3
+    dataroot_gt: datasets/DFWB/test/McMaster 
+    io_backend:
+      type: disk
+
+  val_Urban100:
+    name: Urban100
+    type: Dataset_GaussianDenoising
+    sigma_test: 50
+    in_ch: 3
+    dataroot_gt: datasets/DFWB/test/Urban100
+    io_backend:
+      type: disk
+
+# network structures
+network_g:
+  type: SSMFDNet
+  inp_channels: 3
+  out_channels: 3
+  dim: 40
+  num_blocks: [2, 4, 4]
+  spectral_num_blocks: [1, 2, 2, 4]
+  num_refinement_blocks: 4
+  ffn_expansion_factor: 2
+  bias: False
+  LayerNorm_type: BiasFree
+  dual_pixel_task: False
+
+
+# path
+path:
+  pretrain_network_g: experiments/GaussianColorDenoising_SSMFDNet_Sigma50/models/net_g_latest.pth
+  strict_load_g: true
+  
+
+# training settings
+train:
+  total_iter: 350000
+  warmup_iter: -1 
+  use_grad_clip: true
+  ema_decay: 0.999
+
+  scheduler:
+    type: CosineAnnealingRestartCyclicLR
+    periods: [92000, 258000]       
+    restart_weights: [1,1]
+    eta_mins: [0.0003,0.000001]   
+  
+  mixing_augs:
+    mixup: true
+    mixup_beta: 1.2
+    use_identity: true
+
+  optim_g:
+    type: AdamW
+    lr: !!float 3e-4
+    weight_decay: !!float 1e-5
+    betas: [0.9, 0.999]
+  
+  # losses
+  pixel_opt:
+    type: L1Loss
+    loss_weight: 1
+    reduction: mean
+
+# validation settings
+val:
+  window_size: 8
+  val_freq: !!float 4e3
+  save_img: false
+  rgb2bgr: true
+  use_image: false
+  max_minibatch: 8
+  self_ensemble: false
+
+  metrics:
+    psnr: 
+      type: calculate_psnr
+      crop_border: 0
+      test_y_channel: false
+    ssim: 
+      type: calculate_ssim
+      crop_border: 0
+      test_y_channel: false
+# logging settings
+logger:
+  print_freq: 1000
+  save_checkpoint_freq: !!float 4e3
+  use_tb_logger: true
+  wandb:
+    project: ~
+    resume_id: ~
+
+# dist training settings
+dist_params:
+  backend: nccl
+  port: 29500

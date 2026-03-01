@@ -1,0 +1,29 @@
+# ---- Python build / metadata ----
+__pycache__/
+*.py[cod]
+*.so
+*.pyd
+.eggs/
+*.egg-info/
+build/
+dist/
+
+# ---- Jupyter ----
+.ipynb_checkpoints/
+
+# ---- Logs / outputs ----
+experiments/
+results/
+tb_logger/
+wandb/
+*.log
+
+# ---- Datasets (keep folder structure via placeholder files) ----
+datasets/**
+!datasets/README.md
+!datasets/.gitkeep
+
+# ---- OS / editor ----
+.DS_Store
+.vscode/
+.idea/
