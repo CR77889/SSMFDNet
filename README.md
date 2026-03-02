@@ -167,7 +167,3 @@ python evaluate/test_real_denoising_dnd.py
 | Real Image Denoising     | SIDD    | [Google Drive](https://drive.google.com/file/d/1u62bvz8zgVgH4WpKpYTUJPKssSyk8RPl/view?usp=drive_link) |
 | Real Image Denoising     | DND     | [DND benchmark ]([Benchmark – Darmstadt Noise Dataset](https://noise.visinf.tu-darmstadt.de/benchmark/#results_srgb)) SSMFDNet |
 
-## License & Acknowledgements
-
-This project is built upon a BasicSR-style pipeline.  
-If you release this code publicly, please keep proper attribution and follow the original licenses of any third-party components you used.
